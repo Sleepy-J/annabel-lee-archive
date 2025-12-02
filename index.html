@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Sepulchre Archives</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,700;1,400&display=swap');
+        .font-serif { font-family: 'Crimson Text', serif; }
+        
+        @keyframes fade-in-up {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up { animation: fade-in-up 0.8s ease-out forwards; }
+        
+        @keyframes fade-in {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .animate-fade-in { animation: fade-in 0.5s ease-out forwards; }
+
+        /* Mist/Fog Animation */
+        .fog-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; z-index: 0; pointer-events: none;
+        }
+        .fog-img {
+            position: absolute; height: 100vh; width: 300vw;
+            background: url('https://raw.githubusercontent.com/danielstuart14/CSS_FOG_ANIMATION/master/img/fog1.png') repeat-x;
+            background-size: contain; animation: fog 60s linear infinite; opacity: 0.3;
+        }
+        .fog-img-2 {
+            background: url('https://raw.githubusercontent.com/danielstuart14/CSS_FOG_ANIMATION/master/img/fog2.png') repeat-x;
+            background-size: contain; animation: fog 40s linear infinite; z-index: 1; top: 30%; opacity: 0.2;
+        }
+        @keyframes fog {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-200vw, 0, 0); }
+        }
+
+        .scrolly-bg { transition: background 1.5s ease; }
+
+        /* SEPIA THEME OVERRIDES */
+        body.sepia-theme { background-color: #fdf6e3; color: #4b3621; }
+        body.sepia-theme .fog-container { opacity: 0; transition: opacity 0.5s; }
+        body.sepia-theme .text-slate-100, body.sepia-theme .text-slate-200, body.sepia-theme .text-slate-300, body.sepia-theme .text-slate-400 { color: #2c1a0b; }
+        body.sepia-theme .text-slate-500 { color: #5d4037; }
+        body.sepia-theme .text-indigo-100 { color: #3e2723; }
+        body.sepia-theme .text-indigo-200 { color: #5d4037; }
+        body.sepia-theme .text-indigo-300 { color: #8d6e63; font-weight: bold; }
+        body.sepia-theme .text-indigo-400 { color: #8b4513; }
+        body.sepia-theme .bg-slate-950, body.sepia-theme .bg-slate-900, body.sepia-theme .bg-black { background-color: transparent; }
+        body.sepia-theme .bg-slate-900\/80, body.sepia-theme .bg-slate-900\/40, body.sepia-theme .bg-slate-900\/50, body.sepia-theme .bg-slate-800\/50 {
+            background-color: rgba(230, 215, 190, 0.6); border-color: #a1887f; box-shadow: 0 4px 6px -1px rgba(78, 52, 46, 0.2);
+        }
+        body.sepia-theme nav { background-color: rgba(253, 246, 227, 0.95); border-bottom: 1px solid #d7ccc8; }
+        body.sepia-theme .border-slate-800, body.sepia-theme .border-slate-700 { border-color: #d7ccc8; }
+        body.sepia-theme .border-indigo-500\/50 { border-color: #8d6e63; }
+        body.sepia-theme #scrolly-bg { background: linear-gradient(to bottom, #fdf6e3, #eefecc); }
+        body.sepia-theme .bg-gradient-to-t, body.sepia-theme .bg-gradient-to-br, body.sepia-theme .bg-gradient-to-b { background: none; }
+    </style>
+</head>
+<body id="app-body" class="bg-slate-950 min-h-screen font-sans selection:bg-indigo-500/30 text-slate-300 relative transition-colors duration-700">
+
+    <!-- Hidden Easter Egg Modal -->
+    <div id="secret-modal" class="fixed inset-0 z-[60] bg-black/90 hidden items-center justify-center p-4">
+        <div class="max-w-lg w-full bg-[#f4e4bc] text-slate-900 p-8 rounded shadow-2xl relative font-serif transform scale-95 opacity-0 transition-all duration-500" id="secret-content">
+            <button onclick="closeSecret()" class="absolute top-4 right-4 text-slate-600 hover:text-black">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+            <h3 class="text-2xl font-bold mb-4 border-b border-slate-400 pb-2">Archivist's Discovery</h3>
+            <p class="mb-4 italic">"My Dearest Virginia,"</p>
+            <p class="mb-4 leading-relaxed">
+                I have found a letter tucked between the floorboards of the old cottage. It speaks of a love that consumes the mind and defies the grave. 
+                <br><br>
+                <strong>You have found the hidden memory.</strong> The Raven watches over you now.
+            </p>
+            <div class="text-right text-sm text-slate-600">- The Archivist</div>
+        </div>
+    </div>
+
+    <!-- Fog Overlay -->
+    <div class="fog-container">
+        <div class="fog-img"></div>
+        <div class="fog-img-2"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-transparent">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+            <a href="#" onclick="renderView('home'); return false;" class="text-2xl font-serif font-bold text-indigo-100 flex items-center gap-2 hover:opacity-80 transition-opacity">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"></path><line x1="16" y1="8" x2="2" y2="22"></line><line x1="17.5" y1="15" x2="9" y2="15"></line></svg>
+                <span class="hidden sm:inline">The Sepulchre Archives</span>
+                <span class="sm:hidden">Archives</span>
+            </a>
+            
+            <div class="flex items-center gap-6">
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex gap-8">
+                    <a href="#" onclick="renderView('home'); return false;" class="text-sm font-medium tracking-wide transition-colors hover:text-indigo-300 text-slate-400 nav-link" data-view="home">Home</a>
+                    <a href="#" onclick="renderView('poem'); return false;" class="text-sm font-medium tracking-wide transition-colors hover:text-indigo-300 text-slate-400 nav-link" data-view="poem">The Poem</a>
+                    <a href="#" onclick="renderView('analysis'); return false;" class="text-sm font-medium tracking-wide transition-colors hover:text-indigo-300 text-slate-400 nav-link" data-view="analysis">Analysis</a>
+                    <a href="#" onclick="renderView('bio'); return false;" class="text-sm font-medium tracking-wide transition-colors hover:text-indigo-300 text-slate-400 nav-link" data-view="bio">The Author</a>
+                    <a href="#" onclick="renderView('legacy'); return false;" class="text-sm font-medium tracking-wide transition-colors hover:text-indigo-300 text-slate-400 nav-link" data-view="legacy">Legacy</a>
+                </div>
+
+                <!-- Theme Toggle Button -->
+                <button id="theme-toggle" class="text-slate-400 hover:text-yellow-300 transition-colors" title="Toggle Theme">
+                    <span id="icon-moon" class="block"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></span>
+                    <span id="icon-sun" class="hidden text-orange-600"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg></span>
+                </button>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" class="md:hidden text-slate-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden md:hidden bg-slate-900 border-t border-slate-800 p-4 absolute w-full z-50">
+            <div class="flex flex-col gap-4">
+                <a href="#" onclick="renderView('home'); return false;" class="text-left text-lg py-2 text-slate-400">Home</a>
+                <a href="#" onclick="renderView('poem'); return false;" class="text-left text-lg py-2 text-slate-400">The Poem</a>
+                <a href="#" onclick="renderView('analysis'); return false;" class="text-left text-lg py-2 text-slate-400">Analysis</a>
+                <a href="#" onclick="renderView('bio'); return false;" class="text-left text-lg py-2 text-slate-400">The Author</a>
+                <a href="#" onclick="renderView('legacy'); return false;" class="text-left text-lg py-2 text-slate-400">Legacy</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <div id="main-content" class="transition-opacity duration-500 animate-fade-in relative z-10">
+        <!-- Content injected by JS -->
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- DATA ---
+        const poemStanzas = [
+            { mood: "from-indigo-900 to-blue-900", lines: ["It was many and many a year ago,", "In a kingdom by the sea,", "That a maiden there lived whom you may know", "By the name of Annabel Lee;", "And this maiden she lived with no other thought", "Than to love and be loved by me."] },
+            { mood: "from-blue-900 to-indigo-800", lines: ["I was a child and she was a child,", "In this kingdom by the sea,", "But we loved with a love that was more than love—", "I and my Annabel Lee—", "With a love that the wingèd seraphs of Heaven", "Coveted her and me."] },
+            { mood: "from-gray-700 to-slate-900", lines: ["And this was the reason that, long ago,", "In this kingdom by the sea,", "A wind blew out of a cloud, chilling", "My beautiful Annabel Lee;", "So that her highborn kinsmen came", "And bore her away from me,", "To shut her up in a sepulchre", "In this kingdom by the sea."] },
+            { mood: "from-slate-900 to-black", lines: ["The angels, not half so happy in Heaven,", "Went envying her and me—", "Yes!—that was the reason (as all men know,", "In this kingdom by the sea)", "That the wind came out of the cloud by night,", "Chilling and killing my Annabel Lee."] },
+            { mood: "from-purple-900 to-slate-900", lines: ["But our love it was stronger by far than the love", "Of those who were older than we—", "Of many far wiser than we—", "And neither the angels in Heaven above", "Nor the demons down under the sea", "Can ever dissever my soul from the soul", "Of the beautiful Annabel Lee;"] },
+            { mood: "from-black to-slate-950", lines: ["For the moon never beams, without bringing me dreams", "Of the beautiful Annabel Lee;", "And the stars never rise, but I feel the bright eyes", "Of the beautiful Annabel Lee;", "And so, all the night-tide, I lie down by the side", "Of my darling—my darling—my life and my bride,", "In her sepulchre there by the sea—", "In her tomb by the sounding sea."] }
+        ];
+
+        const analysisData = [
+            { title: "Form & Structure", icon: "scroll", color: "text-indigo-400", content: "The poem consists of six stanzas of varying lengths (6-8 lines). It follows a narrative poem style with a ballad-like musical effect, utilizing a mix of anapests and iambs for emotional flexibility." },
+            { title: "Themes", icon: "heart", color: "text-red-400", content: "The central theme is eternal, transcendent love that continues beyond death. It explores the idea that true love is stronger than the forces of heaven (angels), earth (kinsmen), or the underworld (demons)." },
+            { title: "Imagery", icon: "moon", color: "text-yellow-200", content: "Poe uses vivid nature imagery: the sea, moon, stars, wind, and clouds. Symbolic imagery like the 'sepulchre' and 'kingdom by the sea' heightens the dreamy, tragic Gothic mood." },
+            { title: "Tone & Mood", icon: "cloud", color: "text-gray-400", content: "The tone is mournful, nostalgic, and passionate. It balances the deep sorrow for Annabel Lee's death with an obsessive devotion to their everlasting bond." }
+        ];
+
+        const timelineEvents = [
+            { year: "Jan 19, 1809", title: "The Poet is Born", desc: "Edgar Allan Poe is born in Boston, Massachusetts." },
+            { year: "May 1849", title: "Composition", desc: "Annabel Lee is written. It is the last complete poem Poe composed." },
+            { year: "Oct 7, 1849", title: "The Poet Falls", desc: "Edgar Allan Poe dies mysteriously in Baltimore before the poem is widely released." },
+            { year: "Oct 9, 1849", title: "Posthumous Release", desc: "The poem is published in the New York Tribune, two days after his death." },
+            { year: "Late 1849", title: "A Legacy Begins", desc: "Annabel Lee quickly spreads through newspapers and magazines, gaining early popularity." },
+            { year: "1910-1922", title: "Immortalized", desc: "Poe is inducted into the Hall of Fame for Great Americans (1910) and a bronze bust is dedicated (1922)." }
+        ];
+
+        const references = [
+            { title: "Sparknotes: Critical Context", url: "https://www.sparknotes.com/poetry/annabel-lee/critical-context/" },
+            { title: "Slideshare: Poem Analysis", url: "https://www.slideshare.net/slideshow/poem-analysis-on-annabel-lee-by-edgar-allan-poepptx/265076857#3" },
+            { title: "Britannica: Romanticism", url: "https://www.britannica.com/art/Romanticism" },
+            { title: "SuperSummary: Annabel Lee", url: "https://www.supersummary.com/annabel-lee/summary/" },
+            { title: "Literary Devices: Annabel Lee", url: "https://literarydevices.net/annabel-lee/" },
+            { title: "Poe Society of Baltimore", url: "https://www.eapoe.org/geninfo/poef010.htm" }
+        ];
+
+        const icons = {
+            'scroll': '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2z"></path><path d="M15 2v2"></path><path d="M15 20v2"></path><path d="M2 10h20"></path></svg>',
+            'heart': '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>',
+            'moon': '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>',
+            'cloud': '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>',
+            'user': '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>',
+            'award': '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>',
+            'star': '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>',
+            'skull': '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="1"></circle><circle cx="15" cy="12" r="1"></circle><path d="M8 20v2h8v-2"></path><path d="M12.5 17l-.5-4"></path><path d="M16 20a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20"></path></svg>',
+            'feather': '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"></path><line x1="16" y1="8" x2="2" y2="22"></line><line x1="17.5" y1="15" x2="9" y2="15"></line></svg>',
+            'raven': '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c-5.52 0-10 4.48-10 10s4.48 10 10 10 10-4.48 10-10-4.48-10-10-10zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/><path d="M12 6c-2.21 0-4 1.79-4 4 0 1.5 1.5 4 4 4s4-2.5 4-4c0-2.21-1.79-4-4-4z"/></svg>'
+        };
+
+        // --- RENDER FUNCTION ---
+        function renderView(view) {
+            const container = document.getElementById('main-content');
+            let html = '';
+
+            // Update Nav Active State
+            document.querySelectorAll('.nav-link').forEach(link => {
+                if(link.dataset.view === view) link.classList.add('text-indigo-400', 'border-b-2', 'border-indigo-400');
+                else link.classList.remove('text-indigo-400', 'border-b-2', 'border-indigo-400', 'text-slate-400');
+            });
+
+            // Handle Views
+            if (view === 'home') {
+                html = `
+                <div class="min-h-screen flex items-center justify-center relative overflow-hidden bg-transparent">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent"></div>
+                    <div class="relative z-10 text-center px-4 max-w-5xl mx-auto w-full">
+                        <div class="animate-fade-in-up">
+                            <p class="text-indigo-300 font-serif italic mb-2 text-xl tracking-widest uppercase opacity-80">A Chronicle of Eternal Love</p>
+                            <h1 class="text-6xl md:text-8xl font-serif font-bold text-slate-100 mb-6 tracking-tight drop-shadow-[0_0_25px_rgba(99,102,241,0.6)]">Annabel Lee</h1>
+                            <p class="text-slate-400 mb-12 text-lg italic">"But we loved with a love that was more than love..."</p>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-4xl mx-auto">
+                                <a href="#" onclick="renderView('poem'); return false;" class="group relative bg-slate-900/40 backdrop-blur-sm border border-slate-700/50 rounded-xl p-8 hover:bg-indigo-900/30 hover:border-indigo-500/50 transition-all duration-300 flex flex-col items-center gap-4">
+                                    <div class="p-4 rounded-full bg-slate-800/50 text-indigo-300 group-hover:scale-110 group-hover:bg-indigo-500/20 group-hover:text-indigo-100 transition-all duration-300 shadow-lg">${icons.skull}</div>
+                                    <div class="text-center"><h3 class="font-serif font-bold text-xl text-slate-200 group-hover:text-white mb-1">The Manuscript</h3><p class="text-xs text-slate-500 group-hover:text-indigo-200">Read the Poem</p></div>
+                                </a>
+                                <a href="#" onclick="renderView('bio'); return false;" class="group relative bg-slate-900/40 backdrop-blur-sm border border-slate-700/50 rounded-xl p-8 hover:bg-indigo-900/30 hover:border-indigo-500/50 transition-all duration-300 flex flex-col items-center gap-4">
+                                    <div class="p-4 rounded-full bg-slate-800/50 text-indigo-300 group-hover:scale-110 group-hover:bg-indigo-500/20 group-hover:text-indigo-100 transition-all duration-300 shadow-lg">${icons.feather}</div>
+                                    <div class="text-center"><h3 class="font-serif font-bold text-xl text-slate-200 group-hover:text-white mb-1">The Inkwell</h3><p class="text-xs text-slate-500 group-hover:text-indigo-200">The Author</p></div>
+                                </a>
+                                <a href="#" onclick="renderView('analysis'); return false;" class="group relative bg-slate-900/40 backdrop-blur-sm border border-slate-700/50 rounded-xl p-8 hover:bg-indigo-900/30 hover:border-indigo-500/50 transition-all duration-300 flex flex-col items-center gap-4">
+                                    <div class="p-4 rounded-full bg-slate-800/50 text-indigo-300 group-hover:scale-110 group-hover:bg-indigo-500/20 group-hover:text-indigo-100 transition-all duration-300 shadow-lg">${icons.scroll}</div>
+                                    <div class="text-center"><h3 class="font-serif font-bold text-xl text-slate-200 group-hover:text-white mb-1">Research Notes</h3><p class="text-xs text-slate-500 group-hover:text-indigo-200">Critical Analysis</p></div>
+                                </a>
+                                <a href="#" onclick="renderView('legacy'); return false;" class="group relative bg-slate-900/40 backdrop-blur-sm border border-slate-700/50 rounded-xl p-8 hover:bg-indigo-900/30 hover:border-indigo-500/50 transition-all duration-300 flex flex-col items-center gap-4">
+                                    <div class="p-4 rounded-full bg-slate-800/50 text-indigo-300 group-hover:scale-110 group-hover:bg-indigo-500/20 group-hover:text-indigo-100 transition-all duration-300 shadow-lg">${icons.award}</div>
+                                    <div class="text-center"><h3 class="font-serif font-bold text-xl text-slate-200 group-hover:text-white mb-1">The Legacy</h3><p class="text-xs text-slate-500 group-hover:text-indigo-200">Recognition</p></div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="absolute bottom-10 right-10 opacity-10 hover:opacity-100 transition-opacity duration-500 cursor-pointer" onclick="openSecret()">${icons.raven}</div>
+                </div>`;
+            
+            } else if (view === 'poem') {
+                let stanzasHtml = '';
+                poemStanzas.forEach((stanza, index) => {
+                    let linesHtml = stanza.lines.map(line => `<p class="font-serif text-xl md:text-2xl leading-relaxed text-center text-slate-100 mb-2 drop-shadow-md">${line}</p>`).join('');
+                    stanzasHtml += `
+                        <div class="stanza-block min-h-[80vh] flex flex-col justify-center items-center transition-opacity duration-700 opacity-40 hover:opacity-100" data-bg-class="bg-gradient-to-b ${stanza.mood}">
+                            <div class="bg-black/40 backdrop-blur-sm p-8 rounded-xl border-l-4 border-indigo-500/50 shadow-2xl transform transition-transform duration-500 hover:scale-105">
+                                ${linesHtml}
+                            </div>
+                        </div>`;
+                });
+
+                html = `
+                <div id="scrolly-container" class="relative min-h-screen">
+                    <div id="scrolly-bg" class="fixed inset-0 z-0 bg-gradient-to-b from-slate-950 to-black scrolly-bg"></div>
+                    <div class="relative z-10 max-w-2xl mx-auto pt-32 pb-32 px-6">
+                        <div class="text-center mb-32 animate-fade-in-up">
+                            <h2 class="text-5xl font-serif font-bold text-indigo-100 mb-4 drop-shadow-lg">Annabel Lee</h2>
+                            <p class="text-slate-400 italic">Scroll to descend into the kingdom...</p>
+                            <div class="mt-8 animate-bounce text-slate-500">↓</div>
+                        </div>
+                        ${stanzasHtml}
+                        <div class="min-h-[50vh] flex items-center justify-center text-slate-500 pb-20"><p class="italic">The End.</p></div>
+                    </div>
+                </div>`;
+                setTimeout(initScrollyTelling, 100);
+
+            } else if (view === 'analysis') {
+                let cardsHtml = analysisData.map(item => `
+                    <div class="bg-slate-900/80 backdrop-blur-sm p-8 rounded-xl border border-slate-800 hover:border-indigo-500/50 transition-all hover:shadow-lg hover:shadow-indigo-900/20 group">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="p-3 bg-slate-950 rounded-lg group-hover:bg-indigo-950/50 transition-colors">
+                                <div class="${item.color}">${icons[item.icon]}</div>
+                            </div>
+                            <h3 class="text-xl font-bold text-slate-100">${item.title}</h3>
+                        </div>
+                        <p class="text-slate-400 leading-relaxed">${item.content}</p>
+                    </div>`).join('');
+
+                html = `
+                <div class="min-h-screen pt-24 pb-20 px-4 text-slate-300">
+                    <div class="max-w-6xl mx-auto">
+                        <h2 class="text-4xl font-serif font-bold text-indigo-100 mb-12 text-center">Critical Analysis</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">${cardsHtml}</div>
+                        <div class="bg-gradient-to-br from-slate-900/90 to-slate-950/90 backdrop-blur-md p-8 rounded-xl border border-slate-800">
+                            <h3 class="text-2xl font-bold text-indigo-100 mb-6 flex items-center gap-2">
+                                <div class="text-yellow-500">${icons.star}</div> Literary Value
+                            </h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                                <div class="border-l-2 border-slate-700 pl-4"><h4 class="font-bold text-indigo-300 mb-1">Artistry</h4><p class="text-sm text-slate-400">Unique rhyme (ABABCB) and rhythm that flows like music.</p></div>
+                                <div class="border-l-2 border-slate-700 pl-4"><h4 class="font-bold text-indigo-300 mb-1">Emotion</h4><p class="text-sm text-slate-400">Deep feelings of grief that touch the heart of readers.</p></div>
+                                <div class="border-l-2 border-slate-700 pl-4"><h4 class="font-bold text-indigo-300 mb-1">Intellect</h4><p class="text-sm text-slate-400">Provokes thought about the supernatural and the nature of love.</p></div>
+                                <div class="border-l-2 border-slate-700 pl-4"><h4 class="font-bold text-indigo-300 mb-1">Universality</h4><p class="text-sm text-slate-400">Timeless themes relatable to all generations.</p></div>
+                                <div class="border-l-2 border-slate-700 pl-4"><h4 class="font-bold text-indigo-300 mb-1">Permanence</h4><p class="text-sm text-slate-400">Still studied and admired over a century later.</p></div>
+                                <div class="border-l-2 border-slate-700 pl-4"><h4 class="font-bold text-indigo-300 mb-1">Spirituality</h4><p class="text-sm text-slate-400">Links love to the soul and eternity, beyond death.</p></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+
+            } else if (view === 'bio') {
+                let timelineHtml = timelineEvents.map(e => `
+                    <div class="relative pl-8 border-l border-slate-700 last:border-0">
+                        <div class="absolute left-[-5px] top-0 w-2.5 h-2.5 rounded-full bg-indigo-500 shadow-[0_0_10px_rgba(99,102,241,0.5)]"></div>
+                        <span class="text-xs font-bold text-indigo-400 block mb-1">${e.year}</span>
+                        <h4 class="text-slate-200 font-bold text-sm mb-1">${e.title}</h4>
+                        <p class="text-xs text-slate-500">${e.desc}</p>
+                    </div>`).join('');
+
+                html = `
+                <div class="min-h-screen pt-24 pb-20 px-4 text-slate-300">
+                    <div class="max-w-5xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+                        <div>
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-900/30 text-indigo-300 text-sm mb-6 border border-indigo-500/20">${icons.user} <span>The Author Profile</span></div>
+                            <h2 class="text-5xl font-serif font-bold text-slate-100 mb-6">Edgar Allan Poe</h2>
+                            <div class="space-y-4 text-lg text-slate-400">
+                                <p>Born in Boston (1809), Poe was orphaned young and raised in Virginia. He is considered a pioneer of detective fiction and a master of the macabre.</p>
+                                <p>His life was marked by tragedy, most notably the death of his wife and cousin, <span class="text-indigo-300 font-serif italic mx-1">Virginia Clemm</span>, whom he married when she was 13.</p>
+                                <p>"Annabel Lee" is widely believed to be inspired by his deep grief over Virginia's death. It was his final poetic testament before his own mysterious death in 1849.</p>
+                            </div>
+                            <div class="mt-8 grid grid-cols-2 gap-4">
+                                <div class="bg-slate-900/80 backdrop-blur-sm p-4 rounded-lg border border-slate-800"><h4 class="text-xs uppercase tracking-wider text-slate-500 mb-1">Known For</h4><p class="text-slate-200 font-serif">The Raven, Tell-Tale Heart</p></div>
+                                <div class="bg-slate-900/80 backdrop-blur-sm p-4 rounded-lg border border-slate-800"><h4 class="text-xs uppercase tracking-wider text-slate-500 mb-1">Style</h4><p class="text-slate-200 font-serif">Gothic, Romanticism</p></div>
+                            </div>
+                        </div>
+                        <div class="relative">
+                            <div class="absolute inset-0 bg-indigo-500 blur-[100px] opacity-10"></div>
+                            <div class="relative bg-slate-900/90 backdrop-blur-sm p-8 rounded-xl border border-slate-800 shadow-2xl">
+                                <h3 class="text-2xl font-serif font-bold text-slate-100 mb-8 border-b border-slate-800 pb-4">Timeline of Events</h3>
+                                <div class="space-y-8">${timelineHtml}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+
+            } else if (view === 'legacy') {
+                let refHtml = references.map(r => `<li><a href="${r.url}" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-400 hover:underline transition-colors">${r.title}</a></li>`).join('');
+                
+                html = `
+                <div class="min-h-screen pt-24 pb-20 px-4 text-slate-300 flex items-center">
+                    <div class="max-w-4xl mx-auto text-center">
+                        <div class="text-indigo-400 mx-auto mb-6 inline-block">${icons.award}</div>
+                        <h2 class="text-4xl font-serif font-bold text-slate-100 mb-8">Notable Recognition</h2>
+                        <div class="bg-slate-900/80 p-8 rounded-2xl border border-slate-800 mb-12 backdrop-blur-sm shadow-xl">
+                            <p class="text-xl md:text-2xl font-serif italic text-slate-300 leading-relaxed">"Although Annabel Lee did not win awards in Poe's lifetime, his works were later honored... In 1910, he was inducted into the Hall of Fame for Great Americans."</p>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-8 text-left">
+                            <div class="p-6 bg-slate-900/80 backdrop-blur-sm rounded-xl border border-slate-800">
+                                <h3 class="font-bold text-indigo-300 mb-2">Romanticism</h3>
+                                <p class="text-slate-400 text-sm">The work exemplifies Romantic conventions: emphasizing emotion, imagination, and individualism over strict rules. The artist is seen as a unique creator expressing deep passion.</p>
+                            </div>
+                            <div class="p-6 bg-slate-900/80 backdrop-blur-sm rounded-xl border border-slate-800">
+                                <h3 class="font-bold text-indigo-300 mb-2">References</h3>
+                                <ul class="text-slate-400 text-sm space-y-2 list-disc list-inside">${refHtml}</ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            container.innerHTML = html;
+            window.scrollTo(0,0);
+        }
+
+        // --- SCROLLY TELLING LOGIC ---
+        function initScrollyTelling() {
+            const bgDiv = document.getElementById('scrolly-bg');
+            const stanzas = document.querySelectorAll('.stanza-block');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.remove('opacity-40');
+                        entry.target.classList.add('opacity-100');
+                        if(!document.body.classList.contains('sepia-theme')) {
+                            const newGradient = entry.target.getAttribute('data-bg-class');
+                            bgDiv.className = `fixed inset-0 z-0 scrolly-bg ${newGradient}`;
+                        }
+                    } else {
+                        entry.target.classList.add('opacity-40');
+                        entry.target.classList.remove('opacity-100');
+                    }
+                });
+            }, { threshold: 0.5 });
+            stanzas.forEach(stanza => observer.observe(stanza));
+        }
+
+        // --- THEME LOGIC ---
+        const themeBtn = document.getElementById('theme-toggle');
+        const iconMoon = document.getElementById('icon-moon');
+        const iconSun = document.getElementById('icon-sun');
+        const body = document.body;
+
+        function toggleTheme() {
+            body.classList.toggle('sepia-theme');
+            const isSepia = body.classList.contains('sepia-theme');
+            localStorage.setItem('sepulchre_theme', isSepia ? 'sepia' : 'gothic');
+            
+            if(isSepia) {
+                iconMoon.classList.add('hidden');
+                iconSun.classList.remove('hidden');
+            } else {
+                iconMoon.classList.remove('hidden');
+                iconSun.classList.add('hidden');
+            }
+        }
+
+        themeBtn.addEventListener('click', toggleTheme);
+        if(localStorage.getItem('sepulchre_theme') === 'sepia') toggleTheme();
+
+        // --- EASTER EGG LOGIC ---
+        function openSecret() {
+            const modal = document.getElementById('secret-modal');
+            const content = document.getElementById('secret-content');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => { content.classList.remove('scale-95', 'opacity-0'); content.classList.add('scale-100', 'opacity-100'); }, 10);
+        }
+        function closeSecret() {
+            const modal = document.getElementById('secret-modal');
+            const content = document.getElementById('secret-content');
+            content.classList.remove('scale-100', 'opacity-100'); content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => { modal.classList.remove('flex'); modal.classList.add('hidden'); }, 500);
+        }
+
+        // --- MOBILE MENU ---
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        if(mobileBtn) mobileBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+
+        // --- NAVBAR SCROLL ---
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.remove('bg-transparent');
+                navbar.classList.add('bg-slate-900/95', 'shadow-lg', 'backdrop-blur-sm');
+                if(body.classList.contains('sepia-theme')) navbar.classList.remove('bg-slate-900/95');
+            } else {
+                navbar.classList.add('bg-transparent');
+                navbar.classList.remove('bg-slate-900/95', 'shadow-lg', 'backdrop-blur-sm');
+            }
+        });
+
+        // --- INIT ---
+        renderView('home');
+
+    </script>
+</body>
+</html>
